@@ -21,7 +21,8 @@ overrides:
   '@vercel/backends>path-to-regexp': 8.4.0
   '@vercel/express>path-to-regexp': 8.4.0
   '@vercel/hono>path-to-regexp': 8.4.0
-  '@vercel/container>tar': 7.5.22
+  '@vercel/container>tar': 7.5.24
+  tar@>=7 <7.5.24: 7.5.24
   '@vercel/container>smol-toml': 1.9.1
 
 patchedDependencies:

@@ -111,7 +111,9 @@ packageExtensions:
 
 overrides:
   hono@>=4.12.4 <4.13.11: 4.13.11
-  dompurify@<3.4.17: 3.4.17
+  dompurify@<3.5.0: 3.5.0
+  # tar 7.5.24 is the patched 7.x; tar 8 is a breaking rewrite that electron-builder and node-gyp do not support yet.
+  tar@>=7 <7.5.24: 7.5.24
   # Upstream markdown/math packages still require the vulnerable 0.16 line.
   katex@>=0.11.0 <0.18.2: 0.18.10
 
