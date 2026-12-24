@@ -1,3 +1,68 @@
+# Orca Sessions
+
+A personal build of [Orca](https://github.com/stablyai/orca) (MIT licence), the desktop app for running coding agents side by side in their own git worktrees, with features I added for keeping track of many Claude Code chats across projects.
+
+> **This is not the official Orca repository.** It is based on upstream commit [`b287531`](https://github.com/stablyai/orca/commit/b287531024f31927001530755398d63fb66b1f2a) (Orca 1.4.214). The download, store, community and support links further down belong to upstream Orca and install the official app, not this build. Official releases: [stablyai/orca](https://github.com/stablyai/orca/releases).
+
+## What I added
+
+| Feature | What it does |
+|---|---|
+| [Numbers on every agent row](https://github.com/iamsrkg/orca-sessions/commit/2bf0cc7a) | Each Claude Code agent in the sidebar shows context used, estimated cost and working time, for example `ctx 42% · ≈$1.20 · 1.3h`. The main process reads the chat transcript incrementally (including subagent transcripts) and the renderer polls every 15 seconds and on state changes. Cost reuses Orca's own price table and usage parser; working time adds up gaps between messages of up to 10 minutes. Context turns amber at 60% and red at 85%. |
+| [Alerts, badge and work trends](https://github.com/iamsrkg/orca-sessions/commit/ebb4ebce) | A red unread-count badge on the Windows taskbar button (macOS keeps its dock badge). Usage-limit notifications once per window at 80% and 95%. A warning when two agents edit the same file within 10 minutes. A Trends card under Stats with hours worked and estimated cost per day, week and month over the last 183 days; parallel chats count once, because hours are the union of each chat's busy stretches. |
+| [Repo health tab](https://github.com/iamsrkg/orca-sessions/commit/4329e268) | A right-sidebar tab for each local git workspace: branch ahead/behind, latest CI run, Dependabot alerts by severity, open pull requests and issues (through the user's `gh` login), environment variable names listed in `.env.example` but missing from `.env` (values are never read), deploy configuration (Firebase, Vercel, Supabase, Netlify, Cloudflare, Fly.io, Render, Railway, Heroku, Docker, Expo/EAS, deploy workflows) and live sites with an HTTP check. Live sites are checked every 10 minutes; two failures in a row raise a desktop notification, and another when the site is back. Sleeping free tiers and login walls do not count as down. |
+| [Past chats by project](https://github.com/iamsrkg/orca-sessions/commit/d2baf607) | A collapsible list of every saved agent chat, grouped by the project whose folder or worktree it ran in, newest first, with age, cost and working time; a click resumes the chat in that project. "Add projects from my chat history" lists the folders past chats worked in and adds the ticked ones as projects. |
+| [Chats on their workspace card](https://github.com/iamsrkg/orca-sessions/commit/2f11cf77) | Each workspace card lists the saved chats that ran in its folder (newest three, then "Show N more"). Close moves a chat to a collapsed "Inactive" list that can be restored; Delete asks for a second click and moves the transcript to the Recycle Bin through Orca's own session delete. |
+| [Large transcripts never freeze the app](https://github.com/iamsrkg/orca-sessions/commit/6cd44429) | Transcripts are read in 4 MB chunks with event-loop yields, one in-flight read per file is shared, and the renderer asks for at most 64 paths per call, so expanding a group of chats that total hundreds of MB no longer blocks the main process. |
+
+Two smaller changes: the Agents tab (session history) opens on "All" by default ([`2eff242a`](https://github.com/iamsrkg/orca-sessions/commit/2eff242a)), and the right-sidebar route accepts the new tab ([`839c1e1c`](https://github.com/iamsrkg/orca-sessions/commit/839c1e1c)). The full list is in the [commit history](https://github.com/iamsrkg/orca-sessions/commits/main).
+
+### Where the code is
+
+The changes follow Orca's own layout: main process, preload bridge, renderer, shared types.
+
+```
+src/main/claude/          claude-session-numbers.ts (per-chat numbers), claude-work-trends.ts (183-day trends)
+src/main/repo-health/     repo-health.ts, deploy-config-scan.ts, live-site-discovery.ts, live-site-watch.ts
+src/main/rate-limits/     usage-limit-alerts.ts
+src/main/dock/            windows-taskbar-badge.ts
+src/main/ipc/             claude-session-numbers.ts, repo-health.ts, history-project-folders.ts
+src/preload/api/          claude-session-numbers-bridge.ts, repo-health-bridge.ts
+src/renderer/src/components/sidebar/        AgentSessionNumbersLine.tsx, PastChatsSection.tsx, PastChatRows.tsx,
+                                            WorktreeCardPastChats.tsx, AddHistoryProjectsDialog.tsx and their stores
+src/renderer/src/components/right-sidebar/  RepoHealthPanel.tsx
+src/renderer/src/components/stats/          ClaudeWorkTrends.tsx
+src/renderer/src/hooks/                     useSameFileEditWarnings.ts
+```
+
+**Stack:** Electron, TypeScript, React, Node.js (the same as upstream Orca).
+
+## Build and run
+
+**Windows installer from GitHub Actions:** run the [Build Windows installer](.github/workflows/build-windows.yml) workflow (it also runs on every push to `main`). It type-checks, builds and packages the app on GitHub's Windows runner, so nothing needs to be installed locally; download `orca-sessions-windows` from the run's artifacts (kept for 14 days).
+
+**From source:** install Node 24, the pnpm version pinned in `package.json` and Bun 1.4.4 (`config/.bun-version`), plus the native build tools listed in [CONTRIBUTING.md](.github/CONTRIBUTING.md). Then:
+
+```bash
+pnpm install
+pnpm dev          # run the app in development
+pnpm tc           # type-check
+pnpm test         # upstream Vitest suite
+pnpm build:win    # Windows installer (build:mac and build:linux for the others)
+```
+
+## Author
+
+Sudheer Kumar Gupta · [GitHub](https://github.com/iamsrkg) · [Portfolio](https://iamsrkg.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/iamsrkg)
+
+The additions are mine. Orca itself belongs to its authors ([stablyai/orca](https://github.com/stablyai/orca)) and is released under the [MIT License](LICENSE), which this build keeps.
+
+---
+
+## Upstream Orca
+
+Everything below is the upstream Orca README as published at the base commit, with small typo fixes.
+
 <h1 align="center">
   <a href="https://onOrca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>
@@ -17,7 +82,7 @@
 
 <p align="center">
   <strong>The AI Orchestrator for 100x builders.</strong><br/>
-  Run Codex, ClaudeCode, OpenCode or Pi side-by-side — each in its own worktree, tracked in one place.
+  Run Codex, Claude Code, OpenCode or Pi side by side: each in its own worktree, tracked in one place.
 </p>
 
 <h3 align="center"><a href="https://onorca.dev/download"><ins>Download Orca</ins></a></h3>
@@ -34,7 +99,7 @@
 
 ### Mobile Companion
 
-Monitor and steer your agents from your phone — get notified when an agent finishes and send follow-ups from anywhere.
+Monitor and steer your agents from your phone: get notified when an agent finishes and send follow-ups from anywhere.
 
 [iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Android APK](https://www.onorca.dev/download/android) · [Docs →](https://www.onorca.dev/docs/mobile)
 
@@ -48,7 +113,7 @@ Monitor and steer your agents from your phone — get notified when an agent fin
 
 ### Parallel Worktrees
 
-Fan one prompt across five agents, each in its own isolated git worktree — compare the results and merge the winner.
+Fan one prompt across five agents, each in its own isolated git worktree: compare the results and merge the winner.
 
 [Docs →](https://www.onorca.dev/docs/model/worktrees)
 
@@ -90,7 +155,7 @@ Click any UI element in a real Chromium window to send its HTML, CSS, and a crop
 
 ### GitHub &amp; Linear, Native
 
-Browse PRs, issues, and project boards in-app — open a worktree from any task and review without a context switch.
+Browse PRs, issues, and project boards in-app: open a worktree from any task and review without a context switch.
 
 [Docs →](https://www.onorca.dev/docs/review/linear)
 
@@ -104,7 +169,7 @@ Browse PRs, issues, and project boards in-app — open a worktree from any task 
 
 ### SSH Worktrees
 
-Run agents on a beefy remote box with full file editing, git, and terminals — auto-reconnect and port forwarding included.
+Run agents on a beefy remote box with full file editing, git, and terminals: auto-reconnect and port forwarding included.
 
 [Docs →](https://www.onorca.dev/docs/ssh)
 
@@ -118,7 +183,7 @@ Run agents on a beefy remote box with full file editing, git, and terminals — 
 
 ### Annotate AI Diffs
 
-Drop comments on any diff line and ship them back to the agent — review, edit, and commit without leaving Orca.
+Drop comments on any diff line and ship them back to the agent: review, edit, and commit without leaving Orca.
 
 [Docs →](https://www.onorca.dev/docs/review/annotate-ai-diff)
 
@@ -132,7 +197,7 @@ Drop comments on any diff line and ship them back to the agent — review, edit,
 
 ### Drag Files to Agents
 
-VS Code's editor with autosave everywhere — drag files or images straight into an agent prompt.
+VS Code's editor with autosave everywhere: drag files or images straight into an agent prompt.
 
 [Docs →](https://www.onorca.dev/docs/editing/file-explorer)
 
@@ -146,7 +211,7 @@ VS Code's editor with autosave everywhere — drag files or images straight into
 
 ### Orca CLI
 
-Agents drive Orca too — script every workflow with `orca worktree create`, `snapshot`, `click`, and `fill`.
+Agents drive Orca too: script every workflow with `orca worktree create`, `snapshot`, `click`, and `fill`.
 
 [Docs →](https://www.onorca.dev/docs/cli/overview)
 
@@ -159,18 +224,18 @@ Agents drive Orca too — script every workflow with `orca worktree create`, `sn
 
 **Also in the box:**
 
-- **[Quick open](https://www.onorca.dev/docs/model/quick-open)** — Search across worktrees, files, agents, commands, and repo context without leaving your flow.
-- **[Account switcher &amp; usage tracking](https://www.onorca.dev/docs/agents/usage-tracking)** — See Claude and Codex usage and rate-limit resets, and hot-swap accounts without re-logging in.
-- **[Rich repo previews](https://www.onorca.dev/docs/editing/markdown)** — Preview Markdown, images, PDFs, and repo docs in the workspace.
-- **[Computer Use](https://www.onorca.dev/docs/cli/computer-use)** — Let agents operate desktop apps and visible UI when a workflow needs real interaction.
-- **[Notifications and unread state](https://www.onorca.dev/docs/notifications)** — Know when an agent finishes or needs attention, then mark threads unread to come back later.
-- **And many, many more** — we ship daily, so this list is perpetually behind. The [changelog](https://github.com/stablyai/orca/releases) is the real feature list.
+- **[Quick open](https://www.onorca.dev/docs/model/quick-open)**: Search across worktrees, files, agents, commands, and repo context without leaving your flow.
+- **[Account switcher &amp; usage tracking](https://www.onorca.dev/docs/agents/usage-tracking)**: See Claude and Codex usage and rate-limit resets, and hot-swap accounts without re-logging in.
+- **[Rich repo previews](https://www.onorca.dev/docs/editing/markdown)**: Preview Markdown, images, PDFs, and repo docs in the workspace.
+- **[Computer Use](https://www.onorca.dev/docs/cli/computer-use)**: Let agents operate desktop apps and visible UI when a workflow needs real interaction.
+- **[Notifications and unread state](https://www.onorca.dev/docs/notifications)**: Know when an agent finishes or needs attention, then mark threads unread to come back later.
+- **And many, many more**: we ship daily, so this list is perpetually behind. The [changelog](https://github.com/stablyai/orca/releases) is the real feature list.
 
 ---
 
 ## Supported Agents
 
-Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
+Works with **any CLI agent**: if it runs in a terminal, it runs in Orca.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="docs/assets/claude-logo.svg" alt="Claude Code logo" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -214,7 +279,7 @@ Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
 
 ## Install
 
-### Desktop — macOS, Windows, Linux
+### Desktop (macOS, Windows, Linux)
 
 - **[Download from onOrca.dev](https://onorca.dev/download)**
 - Or grab a build directly: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [All builds](https://github.com/stablyai/orca/releases/latest)
@@ -228,11 +293,11 @@ brew install --cask stablyai/orca/orca
 # Upgrade an existing install
 brew upgrade --cask stablyai/orca/orca
 
-# Arch Linux (AUR) — or stably-orca-git to build from source
+# Arch Linux (AUR); or stably-orca-git to build from source
 yay -S stably-orca-bin
 ```
 
-### Mobile Companion — iOS, Android
+### Mobile Companion (iOS, Android)
 
 Pair with your desktop app to monitor and steer your agents from your phone.
 
@@ -272,7 +337,7 @@ The relay that pairs the mobile app with a desktop host is also in this reposito
 
 ## Signed Builds
 
-Windows code signing sponored/provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Windows code signing sponsored and provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 ## License
 
