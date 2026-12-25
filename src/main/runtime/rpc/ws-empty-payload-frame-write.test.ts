@@ -2,7 +2,7 @@ import type { Socket } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WebSocket, WebSocketServer } from 'ws'
 
-/** Guard config/patches/ws@8.22.0.patch: empty writes can EFAULT under Electron on arm64 39-bit VA kernels, closing ping/pong connections with 1006. */
+/** Guard config/patches/ws@8.23.0.patch: empty writes can EFAULT under Electron on arm64 39-bit VA kernels, closing ping/pong connections with 1006. */
 
 type Peer = { ws: WebSocket; writeLengths: number[] }
 

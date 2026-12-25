@@ -1,8 +1,8 @@
 diff --git a/lib/sender.js b/lib/sender.js
-index 2c767e2c62a7fb50a987454f0c148ec5b4a0a523..48549a5c0fde4347a3fde83a32e56c2bbc81d0ce 100644
+index 9dedc9391c457f687a251866f612c7c0cceba470..5b372a0cc95c4f5be9c7c314fb40e5f54d1b42cc 100644
 --- a/lib/sender.js
 +++ b/lib/sender.js
-@@ -561,7 +561,13 @@ class Sender {
+@@ -564,7 +564,13 @@ class Sender {
     * @private
     */
    sendFrame(list, cb) {
