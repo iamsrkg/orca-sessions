@@ -8,7 +8,7 @@ minimumReleaseAge: 4320
 overrides:
   # Expo still requires Zod 3; pin the version with our security backport.
   zod@>=3 <4: 3.25.76
-  dompurify@<3.4.17: 3.4.17
+  dompurify@<3.5.0: 3.5.0
   sprintf-js@<1.1.3: 1.1.3
   markdown-it@>=14.0.0 <14.3.3: 14.3.3
   # Mermaid 11 still requests KaTeX 0.16; the security fix starts at 0.18.2.
@@ -17,6 +17,20 @@ overrides:
   xcode>uuid: 11.1.1
   # Expo Router still requests query-string 7 and its vulnerable URI decoder.
   query-string: 9.5.1
+  # Same-major security floors; the next majors change these packages' APIs.
+  cross-spawn@>=7.0.0 <7.1.1: 7.1.1
+  decode-uri-component@>=0.5.0 <0.5.1: 0.5.1
+  es-toolkit@>=1.26.0 <1.53.1: 1.53.1
+  glob@>=13.0.0 <13.0.7: 13.0.7
+  # node-forge 1.4.4 ships the DigestInfo fix the 1.4.0 patch backported, plus later advisories.
+  node-forge@>=1.0.0 <1.4.4: 1.4.4
+  semver@>=5.0.0 <5.7.3: 5.7.3
+  semver@>=6.0.0 <6.3.2: 6.3.2
+  semver@>=7.0.0 <7.8.6: 7.8.6
+  terser@>=5.0.0 <5.51.3: 5.51.3
+  vite@>=8.0.0 <8.3.7: 8.3.7
+  ws@>=7.0.0 <7.5.14: 7.5.14
+  ws@>=8.0.0 <8.23.0: 8.23.0
 
 patchedDependencies:
   zod@3.25.76: patches/zod@3.25.76.patch
@@ -27,5 +41,4 @@ patchedDependencies:
   react-native-webview@13.16.2: patches/react-native-webview@13.16.2.patch
   react-native@0.83.10: patches/react-native@0.83.10.patch
   braces@3.0.3: patches/braces@3.0.3.patch
-  node-forge@1.4.0: patches/node-forge@1.4.0.patch
   '@expo/cli@55.0.36': patches/@expo__cli@55.0.36.patch
